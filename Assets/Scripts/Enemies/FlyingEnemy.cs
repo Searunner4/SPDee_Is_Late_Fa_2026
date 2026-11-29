@@ -3,6 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Flies back and forth between its start point and an offset, with a gentle bob. (Bees, birds, fireflies.)
 /// Setup: Rigidbody2D set to Kinematic, a collider. Drag the gizmo endpoint by editing "Travel Offset".
+/// Wasp image use (alpha): By Seney Natural History Association - Ichneumon wasp (Megarhyssa macrurus lunator)Uploaded by AlbertHerring, CC BY-SA 2.0, https://commons.wikimedia.org/wiki/Special:Redirect/page/29577037
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 public class FlyingEnemy : EnemyBase

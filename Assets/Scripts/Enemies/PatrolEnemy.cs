@@ -4,6 +4,8 @@ using UnityEngine;
 /// Walks back and forth, turning around at ledges and walls. (Beetle, hedgehog, etc.)
 /// Setup: Rigidbody2D (Dynamic, Freeze Rotation Z), a collider, and a child "GroundCheck"
 /// placed at the front foot, slightly ahead of the body. The enemy must NOT be on the Ground layer.
+/// Beetle image use (alpha): By fir0002flagstaffotos [at] gmail.comCanon 20D + Sigma 150mm f/2.8 + Canon MT 24-EX - Own work, GFDL 1.2, https://commons.wikimedia.org/wiki/Special:Redirect/page/7319899
+/// Hedgehog image use (alpha): By Gibe, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/Special:Redirect/page/29948
 /// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
 public class PatrolEnemy : EnemyBase
