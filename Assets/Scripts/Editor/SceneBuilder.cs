@@ -16,7 +16,7 @@ using UnityEngine.UI;
 /// In Unity: menu bar → "S.P.Dee" → "Build Start, Game Over and Level 0".
 /// This OVERWRITES those three scene files, so only run it when you want fresh copies.
 /// </summary>
-public static class SceneBuilder
+public static partial class SceneBuilder
 {
     const string PackPath = "Assets/2D Pixel Art Platformer Biome - American Forest";
     const string SheetPath = PackPath + "/Sprites.png";
