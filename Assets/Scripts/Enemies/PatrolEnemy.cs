@@ -52,6 +52,17 @@ public class PatrolEnemy : EnemyBase
         if (!groundAhead || wallAhead) Flip();
     }
 
+    // Turn around when walking into another enemy, instead of pushing against it and getting stuck.
+    void OnCollisionStay2D(Collision2D collision)
+    {
+        if (isDead || Time.time - lastFlipTime < 0.2f) return;
+        if (collision.collider.GetComponent<EnemyBase>() == null) return;
+
+        // Only turn if the other enemy is in front of us (not one bumping into our back).
+        float side = collision.collider.bounds.center.x - col.bounds.center.x;
+        if (Mathf.Sign(side) == direction) Flip();
+    }
+
     void Flip()
     {
         direction = -direction;

@@ -4200,7 +4200,7 @@ MonoBehaviour:
   player: {fileID: 1404326702}
   startPoint: {fileID: 622945001}
   invulnerableTime: 1
-  nextSceneName: _GameOver_Scene
+  nextSceneName: 
   delayBeforeNextLevel: 1.5
 --- !u!4 &785383183
 Transform:
