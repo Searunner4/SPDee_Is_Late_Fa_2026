@@ -6,8 +6,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
 /// <summary>
-/// Builds Levels 1, 2 and 3 from the text maps at the bottom of this file.
-/// In Unity: menu bar → "S.P.Dee" → "Build Levels 1, 2 and 3".
+/// Builds Levels 1-4 from the text maps at the bottom of this file.
+/// In Unity: menu bar → "S.P.Dee" → "Build Levels 1, 2 and 3" or "Build Level 4".
 ///
 /// HOW TO EDIT A LEVEL: change the characters in its map, then run the menu item again.
 /// Each character is one 1x1 tile. The bottom line of a map is extended down into solid ground.
@@ -15,7 +15,8 @@ using UnityEngine.Tilemaps;
 ///   P  player start      G  goal (end of level)       C  checkpoint
 ///   B  beetle (stompable, walks back and forth)        H  hedgehog (NOT stompable)
 ///   W  wasp flying left/right (4 tiles)                V  wasp flying up/down (3 tiles)
-///   T  tree (decoration) *  plant (decoration)         .  empty air
+///   T  tree (decoration) *  plant (decoration)         F  fence (decoration)
+///   .  empty air
 /// Rules of thumb for the player: it can jump about 3 tiles up and clear a 4-tile gap
 /// (about 7 when sprinting), and it needs 2 empty tiles of headroom to stand.
 /// </summary>
@@ -48,18 +49,47 @@ public static partial class SceneBuilder
         // Empty next-scene name = load the next scene in Build Settings.
         BuildLevelFromMap("_Scene_Lvl_1", Level1Map, "", groundLayer, enemyLayer);
         BuildLevelFromMap("_Scene_Lvl_2", Level2Map, "", groundLayer, enemyLayer);
-        // Level 4 is still empty, so Level 3 finishes the game for now.
-        // Clear Next Scene Name on Level 3's LevelManager once Level 4 is built.
-        BuildLevelFromMap("_Scene_Lvl_3", Level3Map, GameOverScene, groundLayer, enemyLayer);
+        BuildLevelFromMap("_Scene_Lvl_3", Level3Map, "", groundLayer, enemyLayer); // → Level 4
 
-        LinkLevel0ToLevel1();
+        LinkToNextLevel(Level0Scene);
         SetBuildSettings();
         AssetDatabase.SaveAssets();
 
         EditorSceneManager.OpenScene(ScenesPath + "_Scene_Lvl_1.unity");
         EditorUtility.DisplayDialog("Build Levels 1-3",
-            "Done! Built Levels 1, 2 and 3 and linked Level 0 → 1 → 2 → 3 → Game Over.\n\n" +
+            "Done! Built Levels 1, 2 and 3 and linked Level 0 → 1 → 2 → 3 → 4.\n\n" +
             "Press Play here to test Level 1, or play from _Start_Scene to go through them all.", "OK");
+    }
+
+    [MenuItem("S.P.Dee/Build Level 4")]
+    public static void BuildLevel4()
+    {
+        if (!EditorUtility.DisplayDialog("Build Level 4",
+                "This replaces _Scene_Lvl_4 with the Forest Exit design in SceneBuilder.Levels.cs.\n\n" +
+                "It also changes Level 3's goal so it leads to Level 4 instead of the Game Over screen. " +
+                "Nothing else in Level 3 is changed.\n\nContinue?",
+                "Build", "Cancel"))
+            return;
+
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        int groundLayer = EnsureLayer("Ground");
+        int enemyLayer = EnsureLayer("Enemies");
+        if (groundLayer < 0 || enemyLayer < 0)
+        {
+            EditorUtility.DisplayDialog("Build Level 4", "No free layer slots for Ground/Enemies.", "OK");
+            return;
+        }
+
+        BuildLevelFromMap("_Scene_Lvl_4", Level4Map, GameOverScene, groundLayer, enemyLayer); // last level
+        LinkToNextLevel("_Scene_Lvl_3");
+        SetBuildSettings();
+        AssetDatabase.SaveAssets();
+
+        EditorSceneManager.OpenScene(ScenesPath + "_Scene_Lvl_4.unity");
+        EditorUtility.DisplayDialog("Build Level 4",
+            "Done! Built Level 4 and linked Level 3 → 4 → Game Over.\n\n" +
+            "Press Play here to test Level 4, or play from _Start_Scene to go through every level.", "OK");
     }
 
     static void BuildLevelFromMap(string sceneName, string[] map, string nextScene, int groundLayer, int enemyLayer)
@@ -113,6 +143,9 @@ public static partial class SceneBuilder
                         break;
                     case '*':
                         decoMap.SetTile(new Vector3Int(x, y, 0), Tile("TilePlant" + (x % 12 + 1)));
+                        break;
+                    case 'F':
+                        decoMap.SetTile(new Vector3Int(x, y, 0), Tile("TileFence" + (x % 6 + 1)));
                         break;
                     case 'T':
                         Sprite tree = PackSprite("Tree" + (x % 8 + 1));
@@ -195,10 +228,10 @@ public static partial class SceneBuilder
         EditorSceneManager.SaveScene(scene, ScenesPath + sceneName + ".unity");
     }
 
-    // Level 0 was built to end at Game Over. Point it at the next scene (Level 1) instead.
-    static void LinkLevel0ToLevel1()
+    // Makes an existing level's goal load the next scene in Build Settings, without changing anything else in it.
+    static void LinkToNextLevel(string sceneName)
     {
-        string path = ScenesPath + Level0Scene + ".unity";
+        string path = ScenesPath + sceneName + ".unity";
         if (!System.IO.File.Exists(path)) return;
         Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
         var lm = Object.FindObjectOfType<LevelManager>();
@@ -374,5 +407,35 @@ public static partial class SceneBuilder
         "#############################################....############################################################################..##...##...##...##...#####################################",
         "#############################################....############################################################################..##...##...##...##...#####################################",
         "#############################################....############################################################################..##...##...##...##...#####################################",
+    };
+
+    // Level 4 – Forest Exit: the finale. Warm-up, then a treetop route (thin platforms + wasps) or a
+    // ground route (spikes, pits, enemies), a pillar climb with wasps, and a final sprint to the exit.
+    static readonly string[] Level4Map =
+    {
+        "......................................................................................................................................................................................................................",
+        "......................................................................................................................................................................................................................",
+        "......................................................................................................................................................................................................................",
+        "###.................................................................................................................................................................................................................##",
+        "###.................................................................................................................................................................................................................##",
+        "###.................................................................................................................................................................................................................##",
+        "###.................................................................................................................................................................................................................##",
+        "###.............................................................................W...................................................................................................................................##",
+        "###.............................................................W...............................W...................................................................................................................##",
+        "###.....................................................................................................................................V...........................................................................##",
+        "###.......................................................................................................................................###......B................................................................##",
+        "###...............................................................................................................................V.......###...#######.............................................................##",
+        "###........................................................................#####...#####............................................###...###.......................................................................##",
+        "###........................................................#####...#####...................#####............................V.......###...###.......................................................................##",
+        "###................................................#####...........................................#####......................###...###...###.......................................................................##",
+        "###...........................................................................................................................###...###...###.......................................................................##",
+        "###......................................C....T.............................................................C....*.T....###...###...###...###.......................................................................##",
+        "###...............................*.....#########..........................................................##########...###...###...###...###..............C..*.....................................................##",
+        "###............................######...#########..........................................................##########...###...###...###...###.............#######...................................................##",
+        "###..P....T..*.......^^..B.....######...#########...^^...H...^^.......B...^^..H..........^^..B...H...^^....##########...###...###...###...###.............#######.....^^..H...^^T..B...^^...B...T...FFFFFF.*.G..*...##",
+        "###############...##########...######...#########################...###############...###############################...###...###...###...###.............#######..###################################################",
+        "###############...##########...######...#########################...###############...###############################...###...###...###...###.............#######..###################################################",
+        "###############...##########...######...#########################...###############...###############################...###...###...###...###.............#######..###################################################",
+        "###############...##########...######...#########################...###############...###############################...###...###...###...###.............#######..###################################################",
     };
 }
