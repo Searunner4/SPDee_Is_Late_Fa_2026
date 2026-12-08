@@ -54,6 +54,21 @@ Reference: https://docs.unity3d.com/2022.3/Documentation/Manual/Tilemap.html
 - adds the `Ground` and `Enemies` layers and sets the Build Settings order
 
 It **overwrites** those three scenes, so run it once, then edit the scenes by hand afterwards.
+
+## Levels 1–3 (text maps)
+`Assets/Scripts/Editor/SceneBuilder.Levels.cs` adds **S.P.Dee → Build Levels 1, 2 and 3**. Each level is a text map at the bottom of that file, one character per tile:
+
+| Char | Meaning | Char | Meaning |
+|---|---|---|---|
+| `#` | ground | `^` | spikes |
+| `P` | player start | `G` | goal |
+| `C` | checkpoint | `T` / `*` | tree / plant |
+| `B` | beetle (stompable) | `H` | hedgehog (not stompable) |
+| `W` | wasp, flies left/right | `V` | wasp, flies up/down |
+
+To change a level, edit its map and run the menu item again (this rebuilds Levels 1–3 only).
+The player can jump about **3 tiles up**, clear a **4-tile gap** (about 7 when sprinting), and needs **2 empty tiles** of headroom.
+Running it also points Level 0's goal at Level 1. Level 3 ends at Game Over until Level 4 is built.
 The player in Level 0 is a placeholder box (`PlaceholderPlayer`) until Jacob's player is ready.
 Level 0 currently goes straight to the Game Over screen; clear **Next Scene Name** on its LevelManager once Level 1 is built.
 
@@ -63,9 +78,9 @@ The goal is a good time, so each level should have a **safe route** and a **fast
 | Scene | Level | Content | Checkpoints | Target time |
 |---|---|---|---|---|
 | `_Scene_Lvl_0` | Test / Tutorial | Flat ground, a gap, one beetle, one hedgehog, a long straight stretch to sprint on | 1 | about 30 s |
-| `_Scene_Lvl_1` | Meadow's Edge | Low platforms, beetles, first spike patches | 1 | about 45 s |
-| `_Scene_Lvl_2` | Mushroom Hollow | Up and down platforming, bees between platforms, bottomless pits; stomp a bee to skip a gap | 2 | about 75 s |
-| `_Scene_Lvl_3` | Thornwood | Dense spikes, tight jumps, beetles and hedgehogs on the same platforms | 2 | about 90 s |
+| `_Scene_Lvl_1` | Meadow's Edge | Gaps, steps, beetles, first spike patches; optional thin platform over a beetle | 1 | about 45 s |
+| `_Scene_Lvl_2` | Mushroom Hollow | Pillars and floating platforms over bottomless pits, wasps between them; a 7-wide gap you can sprint over, stomp a wasp across, or take the safe step below | 3 | about 75 s |
+| `_Scene_Lvl_3` | Thornwood | Dense spikes, beetles and hedgehogs together; treetop route (wasps) vs. ground route (spikes); narrow pillars over a pit | 2 | about 90 s |
 | `_Scene_Lvl_4` | Forest Exit | Treetop route (faster, more bees) vs. ground route (slower, spikes); ends with the office in view | 2–3 | about 100 s |
 
 On `_Scene_Lvl_4`'s LevelManager, set **Next Scene Name** to `_GameOver_Scene` (or whatever results screen Ethan makes).
