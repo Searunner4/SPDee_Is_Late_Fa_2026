@@ -17,11 +17,14 @@ public class PlaceholderPlayer : MonoBehaviour
     Rigidbody2D rb;
     Collider2D col;
     float moveInput;
+    int direction;
+    [SerializeField] bool spriteFacesLeft = false;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
         col = GetComponent<Collider2D>();
+        direction = 1;
     }
 
     void Update()
@@ -37,6 +40,14 @@ public class PlaceholderPlayer : MonoBehaviour
         else {
             moveSpeed = baseSpeed;
         }
+        if(moveInput > 0 && direction != 1)
+        {
+            Flip();
+        }
+        else if(moveInput < 0 && direction != -1)
+        {
+            Flip();
+        }
     }
 
     void FixedUpdate()
@@ -50,5 +61,16 @@ public class PlaceholderPlayer : MonoBehaviour
         Vector2 size = new Vector2(b.size.x * 0.9f, 0.05f);
         Vector2 origin = new Vector2(b.center.x, b.min.y);
         return Physics2D.BoxCast(origin, size, 0f, Vector2.down, 0.1f, groundLayer);
+    }
+    void Flip()
+    {
+        direction = -direction;
+        ApplyFacing();
+    }
+     void ApplyFacing()
+    {
+        // Flipping the whole object also moves the GroundCheck child to the new front.
+        Vector3 s = transform.localScale;
+        transform.localScale = new Vector3(Mathf.Abs(s.x) * -direction, s.y, s.z);
     }
 }
